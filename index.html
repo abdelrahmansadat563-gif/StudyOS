@@ -260,9 +260,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       font-size: 0.74rem;
       color: var(--sub);
+      flex-wrap: wrap;
     }
 
     .subject-select {
@@ -273,6 +274,20 @@
       padding: 2px 6px;
       font-size: 0.74rem;
       outline: none;
+      max-width: 155px;
+    }
+
+    .custom-sub-btn {
+      background: rgba(79, 70, 229, 0.16);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      border-radius: 7px;
+    }
+    .custom-sub-btn:hover {
+      background: var(--accent);
+      color: #fff;
     }
 
     .remove-btn {
@@ -479,7 +494,7 @@
       <div class="brand-mark">OS</div>
       <div>
         <div class="brand-name">StudyOS</div>
-        <div class="brand-sub">حفظ تلقائي للملفات وتصنيف حسب المادة</div>
+        <div class="brand-sub">تعرّف تلقائي على مواد الإعدادي والثانوي والجامعات وحفظ محلي</div>
       </div>
     </div>
 
@@ -496,7 +511,7 @@
     <aside class="sidebar">
       <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
         <div class="dropzone-title">اسحب ملفات PDF هنا أو اضغط للاختيار</div>
-        <div class="dropzone-hint">يُحفظ الملف تلقائياً ويُصنّف حسب المادة</div>
+        <div class="dropzone-hint">يقرأ المحتوى ويصنّف المادة تلقائياً لأي مرحلة أو كلية</div>
       </div>
       <div id="docsList"></div>
     </aside>
@@ -514,6 +529,7 @@
     const STORE_NAME = 'pdfs';
     const FLOATING_BAR_TIMEOUT_MS = 5000;
 
+    // مكتبة شاملة لمواد الإعدادي والثانوي وأغلب الكليات (عربي / إنجليزي / اختصارات)
     const SUBJECT_RULES = [
       {
         subject: 'Calculus',
@@ -521,31 +537,74 @@
       },
       {
         subject: 'Linear Algebra',
-        keywords: ['linear algebra', 'linear', 'matrix', 'matrices', 'vector', 'vectors', 'determinant', 'eigenvalue', 'eigenvalues', 'eigenvector', 'system of equations', 'جبر خطي', 'مصفوفات', 'محددات', 'متجهات']
+        keywords: ['linear algebra', 'matrix', 'matrices', 'determinant', 'eigenvalue', 'eigenvalues', 'eigenvector', 'جبر خطي', 'مصفوفات', 'محددات']
+      },
+      {
+        subject: 'Mathematics',
+        keywords: ['mathematics', 'math', 'algebra', 'geometry', 'trigonometry', 'probability', 'statistics', 'رياضيات', 'جبر', 'هندسة', 'حساب مثلثات', 'إحصاء', 'احتمالات']
       },
       {
         subject: 'Physics',
-        keywords: ['physics', 'motion', 'velocity', 'acceleration', 'force', 'newton', 'momentum', 'energy', 'work', 'waves', 'optics', 'thermodynamics', 'فيزياء', 'حركة', 'قوة', 'طاقة', 'نيوتن']
+        keywords: ['physics', 'motion', 'velocity', 'acceleration', 'force', 'newton', 'momentum', 'energy', 'work', 'waves', 'optics', 'thermodynamics', 'فيزياء', 'حركة', 'قوة', 'طاقة', 'نيوتن', 'ديناميكا', 'استاتيكا']
       },
       {
         subject: 'Basic Electricity and Electronics',
-        keywords: ['electricity', 'electronics', 'basic electricity', 'ohm', 'kirchhoff', 'kcl', 'kvl', 'circuit', 'circuits', 'resistor', 'capacitor', 'inductor', 'diode', 'transistor', 'voltage', 'current', 'كهرباء', 'الكترونيات', 'دوائر', 'مقاومة']
+        keywords: ['basic electricity', 'electricity', 'electronics', 'ohm', 'kirchhoff', 'kcl', 'kvl', 'circuit', 'circuits', 'resistor', 'capacitor', 'inductor', 'diode', 'transistor', 'voltage', 'current', 'كهرباء', 'الكترونيات', 'دوائر', 'مقاومة']
+      },
+      {
+        subject: 'Chemistry',
+        keywords: ['chemistry', 'organic chemistry', 'inorganic', 'chemical', 'molecule', 'molecules', 'atom', 'atomic', 'reaction', 'periodic table', 'acid', 'base', 'كيمياء', 'عضوية', 'تفاعل', 'ذرة', 'جدول دوري']
+      },
+      {
+        subject: 'Biology',
+        keywords: ['biology', 'cell', 'cells', 'dna', 'rna', 'genetics', 'anatomy', 'physiology', 'organism', 'ecology', 'أحياء', 'خلية', 'وراثة', 'تشريح', 'فسيولوجي']
       },
       {
         subject: 'ICS Introduction to Computer System',
-        keywords: ['ics', 'introduction to computer', 'computer system', 'computer systems', 'binary', 'hex', 'hexadecimal', 'octal', 'logic', 'gate', 'gates', 'cpu', 'memory', 'register', 'architecture', 'حاسب', 'ثنائي', 'منطق', 'بوابات']
+        keywords: ['ics', 'introduction to computer', 'computer system', 'computer systems', 'binary', 'hex', 'hexadecimal', 'octal', 'logic gate', 'logic gates', 'cpu', 'architecture', 'حاسب', 'ثنائي', 'بوابات منطقية']
       },
       {
         subject: 'IT Information Technology',
-        keywords: ['information technology', 'it ', 'network', 'networks', 'networking', 'internet', 'protocol', 'ip', 'tcp', 'database', 'databases', 'cloud', 'cyber', 'software', 'تكنولوجيا المعلومات', 'شبكات', 'قواعد بيانات']
+        keywords: ['information technology', 'it ', 'network', 'networks', 'networking', 'internet', 'protocol', 'ip', 'tcp', 'database', 'databases', 'cloud', 'cyber', 'تكنولوجيا المعلومات', 'شبكات', 'قواعد بيانات']
+      },
+      {
+        subject: 'Programming & Computer Science',
+        keywords: ['programming', 'python', 'java', 'c++', 'javascript', 'algorithm', 'algorithms', 'data structure', 'data structures', 'oop', 'object oriented', 'software engineering', 'برمجة', 'خوارزميات', 'هياكل بيانات']
+      },
+      {
+        subject: 'Arabic Language',
+        keywords: ['arabic', 'نحو', 'بلاغة', 'أدب', 'نصوص', 'قراءة', 'إملاء', 'تعبير', 'لغة عربية']
       },
       {
         subject: 'English',
-        keywords: ['english', 'grammar', 'vocabulary', 'reading', 'writing', 'comprehension', 'paragraph', 'essay', 'tense', 'tenses', 'pronunciation', 'speaking', 'listening', 'انجليزي', 'إنجليزي', 'لغة إنجليزية', 'قواعد']
+        keywords: ['english', 'grammar', 'vocabulary', 'reading', 'writing', 'comprehension', 'paragraph', 'essay', 'tense', 'tenses', 'pronunciation', 'speaking', 'listening', 'انجليزي', 'إنجليزي', 'لغة إنجليزية']
+      },
+      {
+        subject: 'Second Foreign Language',
+        keywords: ['french', 'français', 'german', 'deutsch', 'spanish', 'italian', 'فرنسي', 'ألماني', 'إسباني', 'إيطالي', 'لغة ثانية']
+      },
+      {
+        subject: 'Social Studies & Humanities',
+        keywords: ['history', 'geography', 'social studies', 'philosophy', 'psychology', 'sociology', 'دراسات', 'تاريخ', 'جغرافيا', 'فلسفة', 'منطق', 'علم نفس', 'اجتماع']
+      },
+      {
+        subject: 'Business, Accounting & Economics',
+        keywords: ['accounting', 'economics', 'economy', 'finance', 'management', 'marketing', 'microeconomics', 'macroeconomics', 'journal', 'ledger', 'محاسبة', 'اقتصاد', 'إدارة', 'تسويق', 'تمويل']
+      },
+      {
+        subject: 'Law',
+        keywords: ['law', 'legal', 'contract', 'constitutional', 'criminal', 'civil law', 'قانون', 'دستوري', 'جنائي', 'مدني', 'التزامات']
+      },
+      {
+        subject: 'Medicine & Health Sciences',
+        keywords: ['medicine', 'medical', 'pharmacology', 'pathology', 'microbiology', 'histology', 'nursing', 'pharmacy', 'طب', 'صيدلة', 'تمريض', 'باثولوجي', 'ميكروبيولوجي']
       }
     ];
 
-    const ALL_SUBJECTS = [...SUBJECT_RULES.map(r => r.subject), 'غير مصنف'];
+    const BASE_SUBJECT_LIST = [
+      ...SUBJECT_RULES.map(r => r.subject),
+      'غير مصنف'
+    ];
 
     let db = null;
     let docs = [];
@@ -620,9 +679,47 @@
       });
     }
 
-    function detectSubject(text) {
-      const hay = ` ${text.toLowerCase()} `;
-      let best = 'غير مصنف';
+    function extractSubjectHintFromText(text, fileName = '') {
+      // محاولة التقاط سطر صريح باسم المادة في بداية الملف أو اسمه
+      const combined = `${fileName}\n${text}`;
+      const lines = combined
+        .split(/\r?\n|•|\|/)
+        .map(l => l.trim())
+        .filter(l => l.length >= 3 && l.length <= 65);
+
+      const patterns = [
+        /(?:مادة|مقرر|course|subject)\s*[:\-–—]?\s*([أ-يa-zA-Z0-9\s&().,-]{3,45})/i
+      ];
+
+      for (const line of lines.slice(0, 18)) {
+        for (const pat of patterns) {
+          const match = line.match(pat);
+          if (match && match[1]) {
+            const candidate = match[1].trim();
+            if (candidate.length >= 3 && !/^\d+$/.test(candidate)) {
+              return candidate;
+            }
+          }
+        }
+      }
+
+      // لو اسم الملف نفسه واضح ومباشر (مثل: Organic_Chemistry_Lec1.pdf أو الجبر_الحديث.pdf)
+      const cleanName = fileName
+        .replace(/\.pdf$/i, '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b(lec|lecture|ch|chapter|sheet|exam|midterm|final|quiz|محاضرة|شيت|امتحان|مراجعة)\b.*$/i, '')
+        .trim();
+
+      if (cleanName.length >= 3 && cleanName.length <= 40 && !/^\d+$/.test(cleanName)) {
+        return cleanName;
+      }
+
+      return null;
+    }
+
+    function detectSubject(text, fileName = '') {
+      const hay = ` ${fileName.toLowerCase()} ${text.toLowerCase()} `;
+      let best = null;
       let bestScore = 0;
 
       for (const rule of SUBJECT_RULES) {
@@ -635,7 +732,13 @@
           best = rule.subject;
         }
       }
-      return bestScore > 0 ? best : 'غير مصنف';
+
+      if (best && bestScore > 0) return best;
+
+      const dynamicHint = extractSubjectHintFromText(text, fileName);
+      if (dynamicHint) return dynamicHint;
+
+      return 'غير مصنف';
     }
 
     async function readFirstPagesText(file) {
@@ -643,17 +746,33 @@
       try {
         const buf = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let metaText = '';
+        try {
+          const meta = await pdf.getMetadata();
+          metaText = `${meta?.info?.Title || ''} ${meta?.info?.Subject || ''}`;
+        } catch {}
+
         const limit = Math.min(pdf.numPages, 2);
-        let text = '';
+        let text = metaText;
         for (let p = 1; p <= limit; p++) {
           const page = await pdf.getPage(p);
           const content = await page.getTextContent();
-          text += ' ' + content.items.map(i => i.str).join(' ');
+          text += '\n' + content.items.map(i => i.str).join(' ');
         }
         return text;
       } catch {
         return '';
       }
+    }
+
+    function getAllKnownSubjects() {
+      const set = new Set(BASE_SUBJECT_LIST.filter(s => s !== 'غير مصنف'));
+      docs.forEach(d => {
+        if (d.subject && d.subject !== 'غير مصنف') {
+          set.add(d.subject);
+        }
+      });
+      return [...set, 'غير مصنف'];
     }
 
     function toggleSidebar() {
@@ -752,7 +871,7 @@
       for (const file of selected) {
         const id = Date.now() + Math.floor(Math.random() * 10000);
         const extracted = await readFirstPagesText(file);
-        const subject = detectSubject(`${file.name} ${extracted}`);
+        const subject = detectSubject(extracted, file.name);
 
         const record = {
           id,
@@ -777,11 +896,21 @@
     async function updateDocSubject(id, subject) {
       const target = docs.find(d => Number(d.id) === Number(id));
       if (!target) return;
-      target.subject = subject;
+      target.subject = subject.trim() || 'غير مصنف';
       await putDocInDB(target);
       renderTabs();
       renderDocs();
       if (Number(activeDocId) === Number(id)) renderStage();
+    }
+
+    async function renameDocSubjectPrompt(id) {
+      const target = docs.find(d => Number(d.id) === Number(id));
+      if (!target) return;
+      const entered = prompt('اكتب اسم المادة الجديدة (لأي مرحلة أو كلية):', target.subject || '');
+      if (entered === null) return;
+      const cleaned = entered.trim();
+      if (!cleaned) return;
+      await updateDocSubject(id, cleaned);
     }
 
     async function removeDoc(id) {
@@ -1046,7 +1175,7 @@
       if (!subjects.includes(activeSubject)) activeSubject = 'ALL';
       const bar = document.getElementById('subjectTabs');
       bar.innerHTML = subjects.map(s => `
-        <button type="button" class="tab-pill ${activeSubject === s ? 'active' : ''}" onclick="selectSubject('${s}')">
+        <button type="button" class="tab-pill ${activeSubject === s ? 'active' : ''}" onclick="selectSubject('${s.replace(/'/g, "\\'")}')">
           ${s === 'ALL' ? 'الكل' : s}
         </button>
       `).join('');
@@ -1075,6 +1204,8 @@
         groups[d.subject].push(d);
       });
 
+      const knownSubjects = getAllKnownSubjects();
+
       container.innerHTML = Object.entries(groups).map(([subject, items]) => `
         <div class="group-section">
           <div class="group-head">
@@ -1086,10 +1217,11 @@
               <div class="doc-title">${item.name}</div>
               <div class="doc-foot" onclick="event.stopPropagation()">
                 <select class="subject-select" onchange="updateDocSubject(${item.id}, this.value)">
-                  ${ALL_SUBJECTS.map(sub => `
-                    <option value="${sub}" ${item.subject === sub ? 'selected' : ''}>${sub}</option>
+                  ${knownSubjects.map(sub => `
+                    <option value="${sub.replace(/"/g, '&quot;')}" ${item.subject === sub ? 'selected' : ''}>${sub}</option>
                   `).join('')}
                 </select>
+                <button type="button" class="custom-sub-btn" onclick="renameDocSubjectPrompt(${item.id})">+ مادة</button>
                 <button type="button" class="remove-btn" onclick="removeDoc(${item.id})">حذف</button>
               </div>
             </div>
