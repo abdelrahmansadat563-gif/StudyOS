@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyOS | أرشيف ملفات المواد</title>
+  <title>StudyOS | أرشيف المواد والجدول الأسبوعي</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -18,6 +18,7 @@
       --accent: #4f46e5;
       --accent-soft: rgba(79, 70, 229, 0.16);
       --ok: #10b981;
+      --warn: #f59e0b;
       --err: #ef4444;
     }
 
@@ -32,7 +33,7 @@
     }
 
     .topbar {
-      background: rgba(17, 24, 39, 0.92);
+      background: rgba(17, 24, 39, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       padding: 10px 18px;
@@ -79,6 +80,10 @@
       flex-wrap: wrap;
     }
 
+    button, input, select {
+      font-family: 'Cairo', sans-serif;
+    }
+
     button {
       border: none;
       cursor: pointer;
@@ -107,6 +112,11 @@
       background: var(--card-hover);
       border-color: #3b4d73;
     }
+    .btn-ghost.active-mode {
+      background: var(--accent-soft);
+      color: #c7d2fe;
+      border-color: var(--accent);
+    }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.12);
@@ -116,6 +126,145 @@
     .btn-danger:hover {
       background: var(--err);
       color: #fff;
+    }
+
+    .today-banner {
+      background: linear-gradient(90deg, rgba(79, 70, 229, 0.16), rgba(14, 165, 233, 0.12));
+      border-bottom: 1px solid var(--line);
+      padding: 9px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .today-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .today-heading {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .today-pill {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 9px;
+      border-radius: 999px;
+    }
+
+    .tomorrow-alert {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      font-size: 0.74rem;
+      padding: 1px 9px;
+      border-radius: 999px;
+    }
+
+    .today-items {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    /* شريط التايمر المرن */
+    .timer-strip {
+      background: #0f1626;
+      border-bottom: 1px solid var(--line);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-phase-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .timer-phase-badge.break-mode {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .timer-clock {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #f8fafc;
+      direction: ltr;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .timer-custom-inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--sub);
+      flex-wrap: wrap;
+    }
+
+    .mini-num {
+      width: 64px;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .mini-num:focus {
+      border-color: var(--accent);
+    }
+
+    .preset-btn {
+      background: var(--card);
+      color: var(--sub);
+      border: 1px solid var(--line);
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+    }
+    .preset-btn:hover {
+      background: var(--card-hover);
+      color: #f8fafc;
     }
 
     .subject-tabs {
@@ -147,7 +296,7 @@
       display: grid;
       grid-template-columns: 295px 1fr;
       flex: 1;
-      min-height: calc(100vh - 96px);
+      min-height: calc(100vh - 180px);
       transition: grid-template-columns 0.2s ease;
     }
 
@@ -303,10 +452,10 @@
 
     .stage {
       position: relative;
-      padding: 6px 12px 10px;
+      padding: 10px 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 10px;
       background: var(--bg);
       min-width: 0;
     }
@@ -321,9 +470,9 @@
     }
 
     .stage-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--sub);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #e2e8f0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -409,8 +558,8 @@
 
     .pages-container {
       flex: 1;
-      min-height: 85vh;
-      max-height: 90vh;
+      min-height: 82vh;
+      max-height: 88vh;
       overflow: auto;
       display: flex;
       flex-direction: column;
@@ -470,19 +619,179 @@
       pointer-events: none;
     }
 
-    .placeholder-box {
-      flex: 1;
-      min-height: 540px;
-      border: 1.5px dashed var(--line);
+    .planner-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1050px) {
+      .planner-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .box-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .field-input, .field-select {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      outline: none;
+      width: 100%;
+    }
+    .field-input:focus, .field-select:focus {
+      border-color: var(--accent);
+    }
+
+    .week-days-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--line);
       border-radius: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
+      gap: 7px;
+    }
+    .day-card.is-today {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35);
+    }
+    .day-card.is-tomorrow {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .day-head {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      text-align: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .badge-today {
+      font-size: 0.68rem;
+      background: var(--accent);
+      color: #fff;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-tomorrow {
+      font-size: 0.68rem;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .task-row {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-check {
+      margin-top: 3px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    .task-title {
+      font-weight: 700;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+    .task-title.done {
+      text-decoration: line-through;
       color: var(--sub);
-      padding: 24px;
-      gap: 6px;
+    }
+
+    .task-meta {
+      font-size: 0.71rem;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
+    .note-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .note-meta {
+      font-size: 0.72rem;
+      color: #fcd34d;
+      margin-top: 3px;
+    }
+
+    .empty-hint {
+      font-size: 0.76rem;
+      color: var(--sub);
+      text-align: center;
+      padding: 6px 4px;
     }
   </style>
 </head>
@@ -494,16 +803,23 @@
       <div class="brand-mark">OS</div>
       <div>
         <div class="brand-name">StudyOS</div>
-        <div class="brand-sub">تعرّف تلقائي على مواد الإعدادي والثانوي والجامعات وحفظ محلي</div>
+        <div class="brand-sub">أرشيف المواد • جدول الأسبوع • منبهات ونوتات</div>
       </div>
     </div>
 
     <div class="toolbar">
+      <button type="button" id="viewPdfBtn" class="btn-ghost active-mode" onclick="setWorkspaceView('pdf')">📄 عارض PDF</button>
+      <button type="button" id="viewPlannerBtn" class="btn-ghost" onclick="setWorkspaceView('planner')">🗓️ جدول الأسبوع والمهام</button>
       <button type="button" class="btn-primary" onclick="document.getElementById('fileInput').click()">+ إضافة PDF</button>
       <button type="button" class="btn-danger" onclick="clearVault()">مسح الكل</button>
       <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple style="display:none" onchange="handleUpload(this.files)" />
     </div>
   </header>
+
+  <section class="today-banner" id="todayBanner"></section>
+
+  <!-- تايمر مذاكرة وراحة مرن -->
+  <section class="timer-strip" id="timerStrip"></section>
 
   <nav class="subject-tabs" id="subjectTabs"></nav>
 
@@ -527,9 +843,21 @@
 
     const DB_NAME = 'StudyOS_PDF_Vault_DB';
     const STORE_NAME = 'pdfs';
+    const TASKS_STORE = 'weekly_tasks';
+    const NOTES_STORE = 'study_notes';
+    const SETTINGS_STORE = 'user_settings';
     const FLOATING_BAR_TIMEOUT_MS = 5000;
 
-    // مكتبة شاملة لمواد الإعدادي والثانوي وأغلب الكليات (عربي / إنجليزي / اختصارات)
+    const WEEK_DAYS = [
+      { key: 'Saturday', label: 'السبت', jsDay: 6 },
+      { key: 'Sunday', label: 'الأحد', jsDay: 0 },
+      { key: 'Monday', label: 'الاثنين', jsDay: 1 },
+      { key: 'Tuesday', label: 'الثلاثاء', jsDay: 2 },
+      { key: 'Wednesday', label: 'الأربعاء', jsDay: 3 },
+      { key: 'Thursday', label: 'الخميس', jsDay: 4 },
+      { key: 'Friday', label: 'الجمعة', jsDay: 5 }
+    ];
+
     const SUBJECT_RULES = [
       {
         subject: 'Calculus',
@@ -608,6 +936,9 @@
 
     let db = null;
     let docs = [];
+    let tasks = [];
+    let notes = [];
+    let workspaceView = 'pdf'; // 'pdf' | 'planner'
     let activeSubject = 'ALL';
     let activeDocId = null;
     let sidebarCollapsed = false;
@@ -622,13 +953,30 @@
     let zoomCommitTimer = null;
     let isHoveringFloatingBar = false;
 
+    // حالة التايمر المرن (مذاكرة / راحة)
+    let studyMinutes = 25;
+    let breakMinutes = 5;
+    let timerPhase = 'study'; // 'study' | 'break'
+    let remainingSeconds = 25 * 60;
+    let timerRunning = false;
+    let timerInterval = null;
+
     function openDatabase() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
+        const req = indexedDB.open(DB_NAME, 3);
         req.onupgradeneeded = (e) => {
           const database = e.target.result;
           if (!database.objectStoreNames.contains(STORE_NAME)) {
             database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains(TASKS_STORE)) {
+            database.createObjectStore(TASKS_STORE, { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains(NOTES_STORE)) {
+            database.createObjectStore(NOTES_STORE, { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains(SETTINGS_STORE)) {
+            database.createObjectStore(SETTINGS_STORE, { keyPath: 'key' });
           }
         };
         req.onsuccess = (e) => resolve(e.target.result);
@@ -636,51 +984,336 @@
       });
     }
 
-    function getAllDocsFromDB() {
+    function getAllFromStore(storeName, sortDesc = true) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
         const req = store.getAll();
         req.onsuccess = () => {
-          const list = (req.result || []).sort((a, b) => b.id - a.id);
+          const list = req.result || [];
+          list.sort((a, b) => sortDesc ? b.id - a.id : a.id - b.id);
           resolve(list);
         };
         req.onerror = () => reject(req.error);
       });
     }
 
-    function putDocInDB(record) {
+    function putInStore(storeName, record) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
         const req = store.put(record);
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
     }
 
-    function deleteDocFromDB(id) {
+    function getSettingFromStore(key) {
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(SETTINGS_STORE, 'readonly');
+          const store = tx.objectStore(SETTINGS_STORE);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result?.value ?? null);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    function saveTimerSettings() {
+      putInStore(SETTINGS_STORE, {
+        key: 'timer_config',
+        value: { studyMinutes, breakMinutes }
+      });
+    }
+
+    function deleteFromStore(storeName, id) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
         const req = store.delete(Number(id));
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
     }
 
-    function clearAllDocsInDB() {
+    function clearStore(storeName) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
         const req = store.clear();
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
     }
 
+    function playTimerChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(740, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.56);
+      } catch {}
+    }
+
+    function formatClock(sec) {
+      const safe = Math.max(0, Math.floor(sec));
+      const hrs = Math.floor(safe / 3600);
+      const mins = Math.floor((safe % 3600) / 60);
+      const secs = safe % 60;
+      if (hrs > 0) {
+        return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateClockOnlyUI() {
+      const el = document.getElementById('timerClockDisplay');
+      if (el) el.textContent = formatClock(remainingSeconds);
+    }
+
+    function switchTimerPhase(nextPhase) {
+      timerPhase = nextPhase;
+      const mins = nextPhase === 'study' ? studyMinutes : breakMinutes;
+      remainingSeconds = mins * 60;
+      renderTimerStrip();
+    }
+
+    function tickTimer() {
+      if (remainingSeconds > 0) {
+        remainingSeconds -= 1;
+        updateClockOnlyUI();
+        return;
+      }
+
+      playTimerChime();
+      const nextPhase = timerPhase === 'study' ? 'break' : 'study';
+      timerPhase = nextPhase;
+      remainingSeconds = (nextPhase === 'study' ? studyMinutes : breakMinutes) * 60;
+      renderTimerStrip();
+    }
+
+    function startTimer() {
+      if (timerRunning) return;
+      timerRunning = true;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(tickTimer, 1000);
+      renderTimerStrip();
+    }
+
+    function pauseTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      renderTimerStrip();
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      remainingSeconds = (timerPhase === 'study' ? studyMinutes : breakMinutes) * 60;
+      renderTimerStrip();
+    }
+
+    function setCustomDurations(sMins, bMins, autoSwitchToPhase = null) {
+      const cleanStudy = Math.min(480, Math.max(1, Number(sMins) || 25));
+      const cleanBreak = Math.min(180, Math.max(1, Number(bMins) || 5));
+      studyMinutes = cleanStudy;
+      breakMinutes = cleanBreak;
+      saveTimerSettings();
+
+      pauseTimer();
+      if (autoSwitchToPhase === 'study' || autoSwitchToPhase === 'break') {
+        timerPhase = autoSwitchToPhase;
+      }
+      remainingSeconds = (timerPhase === 'study' ? studyMinutes : breakMinutes) * 60;
+      renderTimerStrip();
+    }
+
+    function applyCustomInputsFromBar() {
+      const sVal = document.getElementById('customStudyMin')?.value;
+      const bVal = document.getElementById('customBreakMin')?.value;
+      setCustomDurations(sVal, bVal);
+    }
+
+    function renderTimerStrip() {
+      const strip = document.getElementById('timerStrip');
+      if (!strip) return;
+
+      const isBreak = timerPhase === 'break';
+
+      strip.innerHTML = `
+        <div class="timer-left">
+          <span class="timer-phase-badge ${isBreak ? 'break-mode' : ''}">
+            ${isBreak ? '☕ وقت الراحة' : '🎯 وقت المذاكرة'}
+          </span>
+          <span class="timer-clock" id="timerClockDisplay">${formatClock(remainingSeconds)}</span>
+          <button type="button" class="btn-primary" onclick="${timerRunning ? 'pauseTimer()' : 'startTimer()'}">
+            ${timerRunning ? 'إيقاف مؤقت' : 'ابدأ'}
+          </button>
+          <button type="button" class="btn-ghost" onclick="resetTimer()">إعادة</button>
+          <button type="button" class="btn-ghost" onclick="switchTimerPhase('${isBreak ? 'study' : 'break'}')">
+            ${isBreak ? 'تحويل لمذاكرة' : 'تحويل لراحة'}
+          </button>
+        </div>
+
+        <div class="timer-custom-inputs">
+          <span>مذاكرة (دقيقة):</span>
+          <input id="customStudyMin" type="number" min="1" max="480" class="mini-num" value="${studyMinutes}" onchange="applyCustomInputsFromBar()" />
+          <span>راحة (دقيقة):</span>
+          <input id="customBreakMin" type="number" min="1" max="180" class="mini-num" value="${breakMinutes}" onchange="applyCustomInputsFromBar()" />
+          <button type="button" class="preset-btn" onclick="setCustomDurations(25, 5, 'study')">25 / 5</button>
+          <button type="button" class="preset-btn" onclick="setCustomDurations(50, 10, 'study')">50 / 10</button>
+          <button type="button" class="preset-btn" onclick="setCustomDurations(120, 15, 'study')">ساعتين / 15</button>
+        </div>
+      `;
+    }
+
+    function getTodayDayObj() {
+      const jsDay = new Date().getDay();
+      return WEEK_DAYS.find(d => d.jsDay === jsDay) || WEEK_DAYS[0];
+    }
+
+    function getTomorrowDayObj() {
+      const today = getTodayDayObj();
+      const idx = WEEK_DAYS.findIndex(d => d.key === today.key);
+      return WEEK_DAYS[(idx + 1) % WEEK_DAYS.length];
+    }
+
+    function getKindLabel(kind) {
+      if (kind === 'quiz') return 'كويز';
+      if (kind === 'exam') return 'امتحان';
+      if (kind === 'lecture') return 'محاضرة';
+      if (kind === 'reminder') return 'منبه';
+      return 'مهمة';
+    }
+
+    function renderTodayBanner() {
+      const banner = document.getElementById('todayBanner');
+      if (!banner) return;
+
+      const today = getTodayDayObj();
+      const tomorrow = getTomorrowDayObj();
+
+      const todayTasks = tasks.filter(t => t.day === today.key && !t.done);
+      const todayNotes = notes.filter(n => n.targetDay === today.key);
+
+      const tomorrowAlerts = [
+        ...tasks
+          .filter(t => t.day === tomorrow.key && !t.done)
+          .map(t => `${getKindLabel(t.kind)}: ${t.title}`),
+        ...notes
+          .filter(n => n.targetDay === tomorrow.key)
+          .map(n => `منبه لبكرة: ${n.text}`)
+      ];
+
+      const summaryParts = [
+        ...todayTasks.map(t => `• ${getKindLabel(t.kind)}: ${t.title}${t.subject ? ` (${t.subject})` : ''}`),
+        ...todayNotes.map(n => `• نوتة/منبه اليوم: ${n.text}`)
+      ];
+
+      banner.innerHTML = `
+        <div class="today-main">
+          <div class="today-heading">
+            <span>تنبيه النهاردة (${today.label})</span>
+            <span class="today-pill">${summaryParts.length} عناصر اليوم</span>
+            ${tomorrowAlerts.length > 0 ? `<span class="tomorrow-alert">🔔 تنبيه لبكرة (${tomorrow.label}): ${tomorrowAlerts.slice(0, 2).join(' • ')}</span>` : ''}
+          </div>
+          <div class="today-items">
+            ${summaryParts.length > 0
+              ? summaryParts.join(' &nbsp;|&nbsp; ')
+              : 'مفيش مهام أو كويزات متسجلة للنهاردة — تقدر تضيف جدولك الأسبوعي أو نوتة من زرار "جدول الأسبوع والمهام".'}
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" onclick="setWorkspaceView('planner')">فتح الأسبوع بالكامل</button>
+      `;
+    }
+
+    async function addWeeklyTask(e) {
+      e.preventDefault();
+      const day = document.getElementById('taskDayInput')?.value || getTodayDayObj().key;
+      const kind = document.getElementById('taskKindInput')?.value || 'lecture';
+      const subject = document.getElementById('taskSubjectInput')?.value.trim() || '';
+      const title = document.getElementById('taskTitleInput')?.value.trim() || '';
+      if (!title) return;
+
+      const record = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        day,
+        kind,
+        subject,
+        title,
+        done: false
+      };
+
+      await putInStore(TASKS_STORE, record);
+      tasks = await getAllFromStore(TASKS_STORE, false);
+      document.getElementById('taskTitleInput').value = '';
+      renderTodayBanner();
+      renderStage();
+    }
+
+    async function toggleTaskDone(id) {
+      const target = tasks.find(t => Number(t.id) === Number(id));
+      if (!target) return;
+      target.done = !target.done;
+      await putInStore(TASKS_STORE, target);
+      tasks = await getAllFromStore(TASKS_STORE, false);
+      renderTodayBanner();
+      renderStage();
+    }
+
+    async function deleteTask(id) {
+      await deleteFromStore(TASKS_STORE, id);
+      tasks = await getAllFromStore(TASKS_STORE, false);
+      renderTodayBanner();
+      renderStage();
+    }
+
+    async function addStudyNote(e) {
+      e.preventDefault();
+      const targetDay = document.getElementById('noteDayInput')?.value || getTomorrowDayObj().key;
+      const text = document.getElementById('noteTextInput')?.value.trim() || '';
+      if (!text) return;
+
+      const record = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        targetDay,
+        text,
+        createdAt: new Date().toLocaleDateString('ar-EG')
+      };
+
+      await putInStore(NOTES_STORE, record);
+      notes = await getAllFromStore(NOTES_STORE, true);
+      document.getElementById('noteTextInput').value = '';
+      renderTodayBanner();
+      renderStage();
+    }
+
+    async function deleteNote(id) {
+      await deleteFromStore(NOTES_STORE, id);
+      notes = await getAllFromStore(NOTES_STORE, true);
+      renderTodayBanner();
+      renderStage();
+    }
+
+    function setWorkspaceView(mode) {
+      workspaceView = mode;
+      document.getElementById('viewPdfBtn')?.classList.toggle('active-mode', mode === 'pdf');
+      document.getElementById('viewPlannerBtn')?.classList.toggle('active-mode', mode === 'planner');
+      renderStage();
+    }
+
     function extractSubjectHintFromText(text, fileName = '') {
-      // محاولة التقاط سطر صريح باسم المادة في بداية الملف أو اسمه
       const combined = `${fileName}\n${text}`;
       const lines = combined
         .split(/\r?\n|•|\|/)
@@ -703,7 +1336,6 @@
         }
       }
 
-      // لو اسم الملف نفسه واضح ومباشر (مثل: Organic_Chemistry_Lec1.pdf أو الجبر_الحديث.pdf)
       const cleanName = fileName
         .replace(/\.pdf$/i, '')
         .replace(/[_-]+/g, ' ')
@@ -783,7 +1415,7 @@
         btn.textContent = sidebarCollapsed ? '☰ إظهار القائمة' : '☰ القائمة';
       }
       const doc = docs.find(d => Number(d.id) === Number(activeDocId));
-      if (doc) {
+      if (workspaceView === 'pdf' && doc) {
         setTimeout(() => renderPdfPages(doc), 220);
       }
     }
@@ -816,7 +1448,7 @@
       clearTimeout(zoomCommitTimer);
       zoomCommitTimer = setTimeout(() => {
         const doc = docs.find(d => Number(d.id) === Number(activeDocId));
-        if (doc) renderPdfPages(doc);
+        if (doc && workspaceView === 'pdf') renderPdfPages(doc);
       }, 220);
     }
 
@@ -882,11 +1514,14 @@
           blob: file
         };
 
-        await putDocInDB(record);
+        await putInStore(STORE_NAME, record);
         activeDocId = id;
       }
 
-      docs = await getAllDocsFromDB();
+      docs = await getAllFromStore(STORE_NAME, true);
+      workspaceView = 'pdf';
+      document.getElementById('viewPdfBtn')?.classList.add('active-mode');
+      document.getElementById('viewPlannerBtn')?.classList.remove('active-mode');
       renderTabs();
       renderDocs();
       renderStage();
@@ -897,10 +1532,10 @@
       const target = docs.find(d => Number(d.id) === Number(id));
       if (!target) return;
       target.subject = subject.trim() || 'غير مصنف';
-      await putDocInDB(target);
+      await putInStore(STORE_NAME, target);
       renderTabs();
       renderDocs();
-      if (Number(activeDocId) === Number(id)) renderStage();
+      if (Number(activeDocId) === Number(id) && workspaceView === 'pdf') renderStage();
     }
 
     async function renameDocSubjectPrompt(id) {
@@ -914,8 +1549,8 @@
     }
 
     async function removeDoc(id) {
-      await deleteDocFromDB(id);
-      docs = await getAllDocsFromDB();
+      await deleteFromStore(STORE_NAME, id);
+      docs = await getAllFromStore(STORE_NAME, true);
       if (Number(activeDocId) === Number(id)) {
         activeDocId = docs[0]?.id || null;
       }
@@ -925,14 +1560,19 @@
     }
 
     async function clearVault() {
-      if (docs.length === 0) return;
-      if (!confirm('متأكد عايز تمسح كل الملفات المحفوظة؟')) return;
-      await clearAllDocsInDB();
+      if (docs.length === 0 && tasks.length === 0 && notes.length === 0) return;
+      if (!confirm('متأكد عايز تمسح كل الملفات والجدول والنوتات المحفوظة؟')) return;
+      await clearStore(STORE_NAME);
+      await clearStore(TASKS_STORE);
+      await clearStore(NOTES_STORE);
       docs = [];
+      tasks = [];
+      notes = [];
       activeSubject = 'ALL';
       activeDocId = null;
       renderTabs();
       renderDocs();
+      renderTodayBanner();
       renderStage();
     }
 
@@ -1026,7 +1666,7 @@
         } else {
           target.annotations[pageNum] = inkCanvas.toDataURL('image/png');
         }
-        await putDocInDB(target);
+        await putInStore(STORE_NAME, target);
       }
 
       inkCanvas.addEventListener('pointerup', finishStroke);
@@ -1170,6 +1810,105 @@
       }
     }
 
+    function renderPlannerStage(stage) {
+      const todayKey = getTodayDayObj().key;
+      const tomorrowKey = getTomorrowDayObj().key;
+
+      stage.innerHTML = `
+        <div class="stage-strip">
+          <div class="stage-title">الأسبوع بالكامل + النوتات والمنبهات</div>
+          <button type="button" class="btn-ghost" onclick="setWorkspaceView('pdf')">رجوع لعارض PDF</button>
+        </div>
+
+        <div class="planner-grid">
+          <div class="box-card">
+            <div class="box-title">
+              <span>إضافة مهمة / محاضرة / كويز / امتحان للجدول الأسبوعي</span>
+            </div>
+
+            <form class="form-row" onsubmit="addWeeklyTask(event)">
+              <select id="taskDayInput" class="field-select">
+                ${WEEK_DAYS.map(d => `<option value="${d.key}" ${d.key === todayKey ? 'selected' : ''}>${d.label}</option>`).join('')}
+              </select>
+              <select id="taskKindInput" class="field-select">
+                <option value="lecture">محاضرة</option>
+                <option value="quiz">كويز</option>
+                <option value="exam">امتحان</option>
+                <option value="task">مهمة / شيت</option>
+              </select>
+              <input id="taskSubjectInput" class="field-input" placeholder="المادة (اختياري)" />
+              <input id="taskTitleInput" class="field-input" placeholder="اكتب التفاصيل (مثلاً: كويز تفاضل)" required />
+              <button type="submit" class="btn-primary">+ إضافة للأسبوع</button>
+            </form>
+
+            <div class="week-days-list">
+              ${WEEK_DAYS.map(day => {
+                const dayTasks = tasks.filter(t => t.day === day.key);
+                const isToday = day.key === todayKey;
+                const isTomorrow = day.key === tomorrowKey;
+                return `
+                  <div class="day-card ${isToday ? 'is-today' : ''} ${isTomorrow ? 'is-tomorrow' : ''}">
+                    <div class="day-head">
+                      <span>${day.label}</span>
+                      ${isToday ? '<span class="badge-today">النهاردة</span>' : ''}
+                      ${!isToday && isTomorrow ? '<span class="badge-tomorrow">بكرة</span>' : ''}
+                    </div>
+                    ${dayTasks.length === 0
+                      ? `<div class="empty-hint">لا توجد عناصر مسجلة في يوم ${day.label}.</div>`
+                      : dayTasks.map(t => `
+                        <div class="task-row">
+                          <div class="task-left">
+                            <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} onchange="toggleTaskDone(${t.id})" />
+                            <div>
+                              <div class="task-title ${t.done ? 'done' : ''}">${getKindLabel(t.kind)}: ${t.title}</div>
+                              ${t.subject ? `<div class="task-meta">${t.subject}</div>` : ''}
+                            </div>
+                          </div>
+                          <button type="button" class="remove-btn" onclick="deleteTask(${t.id})">×</button>
+                        </div>
+                      `).join('')
+                    }
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="box-card">
+            <div class="box-title">
+              <span>نوتات ومنبهات مسبقة</span>
+            </div>
+
+            <form class="form-row" onsubmit="addStudyNote(event)">
+              <select id="noteDayInput" class="field-select">
+                ${WEEK_DAYS.map(d => `<option value="${d.key}" ${d.key === tomorrowKey ? 'selected' : ''}>تذكير ليوم ${d.label}</option>`).join('')}
+              </select>
+              <input id="noteTextInput" class="field-input" placeholder="مثلاً: فكرني عندي كويز يوم الاثنين" required />
+              <button type="submit" class="btn-primary">حفظ النوتة</button>
+            </form>
+
+            <div>
+              ${notes.length === 0
+                ? `<div class="empty-hint">لا توجد نوتات أو منبهات محفوظة حالياً.</div>`
+                : notes.map(n => {
+                  const dayObj = WEEK_DAYS.find(d => d.key === n.targetDay);
+                  return `
+                    <div class="note-item">
+                      <div>
+                        <div class="note-text">${n.text}</div>
+                        <div class="note-meta">مرتبط بيوم: ${dayObj ? dayObj.label : n.targetDay} • أُضيف ${n.createdAt}</div>
+                      </div>
+                      <button type="button" class="remove-btn" onclick="deleteNote(${n.id})">حذف</button>
+                    </div>
+                  `;
+                }).join('')
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderTabs() {
       const subjects = ['ALL', ...new Set(docs.map(d => d.subject))];
       if (!subjects.includes(activeSubject)) activeSubject = 'ALL';
@@ -1213,7 +1952,7 @@
             <span class="group-count">${items.length}</span>
           </div>
           ${items.map(item => `
-            <div class="doc-item ${Number(item.id) === Number(activeDocId) ? 'selected' : ''}" onclick="openDoc(${item.id})">
+            <div class="doc-item ${Number(item.id) === Number(activeDocId) && workspaceView === 'pdf' ? 'selected' : ''}" onclick="openDoc(${item.id})">
               <div class="doc-title">${item.name}</div>
               <div class="doc-foot" onclick="event.stopPropagation()">
                 <select class="subject-select" onchange="updateDocSubject(${item.id}, this.value)">
@@ -1232,19 +1971,27 @@
 
     function openDoc(id) {
       activeDocId = Number(id);
+      workspaceView = 'pdf';
+      document.getElementById('viewPdfBtn')?.classList.add('active-mode');
+      document.getElementById('viewPlannerBtn')?.classList.remove('active-mode');
       renderDocs();
       renderStage();
     }
 
     function renderStage() {
       const stage = document.getElementById('stageArea');
+      if (workspaceView === 'planner') {
+        renderPlannerStage(stage);
+        return;
+      }
+
       const doc = docs.find(d => Number(d.id) === Number(activeDocId));
 
       if (!doc) {
         stage.innerHTML = `
           <div class="placeholder-box">
             <div style="font-weight:800; color:#f8fafc;">لا يوجد ملف معروض حالياً</div>
-            <div style="font-size:0.86rem;">أضف ملف PDF ليتم حفظه وعرضه هنا والكتابة عليه.</div>
+            <div style="font-size:0.86rem;">أضف ملف PDF ليتم حفظه وعرضه هنا والكتابة عليه، أو افتح "جدول الأسبوع والمهام" من الأعلى.</div>
           </div>
         `;
         return;
@@ -1295,8 +2042,18 @@
 
     (async function init() {
       db = await openDatabase();
-      docs = await getAllDocsFromDB();
+      const savedTimer = await getSettingFromStore('timer_config');
+      if (savedTimer) {
+        studyMinutes = Math.min(480, Math.max(1, Number(savedTimer.studyMinutes) || 25));
+        breakMinutes = Math.min(180, Math.max(1, Number(savedTimer.breakMinutes) || 5));
+        remainingSeconds = studyMinutes * 60;
+      }
+      docs = await getAllFromStore(STORE_NAME, true);
+      tasks = await getAllFromStore(TASKS_STORE, false);
+      notes = await getAllFromStore(NOTES_STORE, true);
       activeDocId = docs[0]?.id || null;
+      renderTodayBanner();
+      renderTimerStrip();
       renderTabs();
       renderDocs();
       renderStage();
