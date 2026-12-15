@@ -517,15 +517,31 @@
     const SUBJECT_RULES = [
       {
         subject: 'Calculus',
-        keywords: ['calculus', 'limit', 'limits', 'derivative', 'derivatives', 'integral', 'integrals', 'continuity', 'تفاضل', 'تكامل', 'نهايات', 'اتصال']
+        keywords: ['calculus', 'calc', 'limit', 'limits', 'derivative', 'derivatives', 'integral', 'integrals', 'integration', 'differentiation', 'continuity', 'تفاضل', 'تكامل', 'نهايات', 'اتصال']
       },
       {
-        subject: 'Computer Systems',
-        keywords: ['computer', 'system', 'binary', 'hex', 'hexadecimal', 'logic', 'gate', 'gates', 'cpu', 'memory', 'ascii', 'حاسب', 'ثنائي', 'منطق']
+        subject: 'Linear Algebra',
+        keywords: ['linear algebra', 'linear', 'matrix', 'matrices', 'vector', 'vectors', 'determinant', 'eigenvalue', 'eigenvalues', 'eigenvector', 'system of equations', 'جبر خطي', 'مصفوفات', 'محددات', 'متجهات']
       },
       {
-        subject: 'Electricity & Electronics',
-        keywords: ['electricity', 'electronics', 'ohm', 'kirchhoff', 'kcl', 'kvl', 'circuit', 'circuits', 'resistor', 'voltage', 'current', 'كهرباء', 'الكترونيات', 'دوائر', 'مقاومة']
+        subject: 'Physics',
+        keywords: ['physics', 'motion', 'velocity', 'acceleration', 'force', 'newton', 'momentum', 'energy', 'work', 'waves', 'optics', 'thermodynamics', 'فيزياء', 'حركة', 'قوة', 'طاقة', 'نيوتن']
+      },
+      {
+        subject: 'Basic Electricity and Electronics',
+        keywords: ['electricity', 'electronics', 'basic electricity', 'ohm', 'kirchhoff', 'kcl', 'kvl', 'circuit', 'circuits', 'resistor', 'capacitor', 'inductor', 'diode', 'transistor', 'voltage', 'current', 'كهرباء', 'الكترونيات', 'دوائر', 'مقاومة']
+      },
+      {
+        subject: 'ICS Introduction to Computer System',
+        keywords: ['ics', 'introduction to computer', 'computer system', 'computer systems', 'binary', 'hex', 'hexadecimal', 'octal', 'logic', 'gate', 'gates', 'cpu', 'memory', 'register', 'architecture', 'حاسب', 'ثنائي', 'منطق', 'بوابات']
+      },
+      {
+        subject: 'IT Information Technology',
+        keywords: ['information technology', 'it ', 'network', 'networks', 'networking', 'internet', 'protocol', 'ip', 'tcp', 'database', 'databases', 'cloud', 'cyber', 'software', 'تكنولوجيا المعلومات', 'شبكات', 'قواعد بيانات']
+      },
+      {
+        subject: 'English',
+        keywords: ['english', 'grammar', 'vocabulary', 'reading', 'writing', 'comprehension', 'paragraph', 'essay', 'tense', 'tenses', 'pronunciation', 'speaking', 'listening', 'انجليزي', 'إنجليزي', 'لغة إنجليزية', 'قواعد']
       }
     ];
 
@@ -605,7 +621,7 @@
     }
 
     function detectSubject(text) {
-      const hay = text.toLowerCase();
+      const hay = ` ${text.toLowerCase()} `;
       let best = 'غير مصنف';
       let bestScore = 0;
 
